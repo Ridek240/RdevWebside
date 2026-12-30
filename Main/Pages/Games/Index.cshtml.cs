@@ -1,35 +1,26 @@
 using Main.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using System.Reflection;
 
-namespace Main.Pages.Games
+namespace Main.Pages.Games;
+
+public class IndexModel(Portfolio portfolio) : PageModel
 {
-    public class IndexModel : PageModel
+    public Entry? Selected { get; private set; }
+    public Entry[] Items { get; private set; } = [];
+    public string Category { get; private set; } = "";
+
+    public IActionResult OnGet(string? slug)
     {
-        public List<(string Title, string Url, string Image)> Pages { get; set; } = new();
+        bool games = Request.Path.StartsWithSegments("/Games");
+        Category = games ? Ui.T("Gry", "Games") : Ui.T("Projekty", "Projects");
+        Items = portfolio.Entries.Where(e => e.Game == games).ToArray();
+        if (games && string.Equals(slug, "HipocricitOath", StringComparison.OrdinalIgnoreCase))
+            return LocalRedirectPermanent("/Games/hipocritical-oath");
 
-        public void OnGet()
-        {
-            Pages = Assembly.GetExecutingAssembly()
-                .GetTypes()
-                .Where(t => typeof(IGameInterface).IsAssignableFrom(t)
-                            && !t.IsInterface
-                            && !t.IsAbstract)
-                .Select(t =>
-                {
-                    var instance = Activator.CreateInstance(t) as IGameInterface;
-
-                    return new
-                    {
-                        Title = instance?.Title,
-                        Url = "/Games/" + t.Name.Replace("Model", ""),
-                        Image = instance?.Image,
-                    };
-                })
-                .Where(x => !string.IsNullOrWhiteSpace(x.Title))
-                .Select(x => (x.Title!, x.Url, x.Image))
-                .ToList();
-        }
+        Selected = Items.FirstOrDefault(e => e.Slug.Equals(slug, StringComparison.OrdinalIgnoreCase));
+        if (slug != null && Selected == null) return NotFound();
+        ViewData["Title"] = Selected?.Name ?? Category;
+        return Page();
     }
 }

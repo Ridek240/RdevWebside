@@ -1,10 +1,19 @@
-﻿@page
+@page
 @model IndexModel
-@{
-    ViewData["Title"] = "Home page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@{ ViewData["Title"] = "Radosław Giełażewski"; }
+<section class="hero">
+    <div>
+        <div class="eyebrow">@T("Programista C# / .NET","C# / .NET developer")</div>
+        <h1>Radosław<br/>Giełażewski<span>.</span></h1>
+        <p class="intro">@T("Tworzę gry w Unity, narzędzia dla programistów i aplikacje webowe. Lubię budować systemy, które z kilku reguł potrafią wygenerować całą jaskinię albo unikalną postać.", "I build Unity games, developer tools and web applications. I like designing systems that turn a few rules into an entire cave or a unique character.")</p>
+        <div class="actions">
+            <a class="action primary" href="/Projects">@T("Projekty","Projects") <span>→</span></a>
+            <a class="action" href="/Games">@T("Gry","Games") <span>→</span></a>
+        </div>
+    </div>
+    <div class="art" aria-hidden="true">
+        <canvas id="knot" width="1000" height="1000"></canvas>
+        <span>+　 X</span><span>Y　 +</span>
+    </div>
+</section>
+<script src="/js/knot.js" asp-append-version="true" defer></script>

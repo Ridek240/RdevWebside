@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Localization;
+
 using IndentityShared.Data;
 using IndentityShared.Models;
 using Main.Areas.Identity.Services;
@@ -39,6 +41,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Razor
 builder.Services.AddRazorPages();
+builder.Services.AddSingleton<Portfolio>();
 
 // DataProtection
 builder.Services.AddDataProtection()
@@ -47,7 +50,7 @@ builder.Services.AddDataProtection()
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 // YARP
 var moduleAddress = builder.Environment.IsDevelopment()
-    ? "https://localhost:5003" // lokalnie modu≥ uruchamiasz normalnie
+    ? "https://localhost:5003" // lokalnie modu≈Ç uruchamiasz normalnie
     : "http://module/";         // w prod / w Docker Compose
 builder.Services.AddReverseProxy()
     .LoadFromMemory(
@@ -55,7 +58,15 @@ builder.Services.AddReverseProxy()
         {
             new Yarp.ReverseProxy.Configuration.RouteConfig
             {
+                RouteId = "demoRoute",
+                ClusterId = "demoCluster",
+                Match = new() { Path = "/Demo/{**catch-all}" },
+                Transforms = [new Dictionary<string, string> { ["PathRemovePrefix"] = "/Demo" }]
+            },
+            new Yarp.ReverseProxy.Configuration.RouteConfig
+            {
                 RouteId = "moduleRoute",
+                AuthorizationPolicy = "Default",
                 ClusterId = "moduleCluster",
                 Match = new() { Path = "/DND/{**catch-all}" },
                 Transforms = new List<Dictionary<string, string>>
@@ -68,6 +79,15 @@ builder.Services.AddReverseProxy()
         {
             new Yarp.ReverseProxy.Configuration.ClusterConfig
             {
+                ClusterId = "demoCluster",
+                Destinations = new Dictionary<string, Yarp.ReverseProxy.Configuration.DestinationConfig>
+                {
+                    ["demo"] = new() { Address = builder.Configuration["DemoUrl"] ??
+                        (builder.Environment.IsDevelopment() ? "https://localhost:5004/" : "http://demo/") }
+                }
+            },
+            new Yarp.ReverseProxy.Configuration.ClusterConfig
+            {
                 ClusterId = "moduleCluster",
                 Destinations = new Dictionary<string, Yarp.ReverseProxy.Configuration.DestinationConfig>
                 {
@@ -75,7 +95,7 @@ builder.Services.AddReverseProxy()
                 }
             }
         });
-//rejestracja serwisÛw
+//rejestracja serwis√≥w
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
@@ -105,11 +125,11 @@ using (var scope = app.Services.CreateScope())
             EmailConfirmed = true
         };
 
-        // Tworzenie uøytkownika z has≥em
+        // Tworzenie u≈ºytkownika z has≈Çem
         var result = await userManager.CreateAsync(user, "Admin1!");
         if (result.Succeeded)
         {
-            // Moøesz tu dodaÊ role, np. admin
+            // Mo≈ºesz tu dodaƒá role, np. admin
             await userManager.AddToRoleAsync(user, "Admin");
         }
         else
@@ -124,11 +144,23 @@ using (var scope = app.Services.CreateScope())
 app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UsePortfolioLanguages();
 app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGet("/language/{code}", (string code, string? back, HttpContext context) =>
+{
+    if (code is not ("pl" or "en")) return Results.BadRequest();
+    if (back is not null && (!back.StartsWith('/') || back.StartsWith("//") ||
+        back.Contains('\\') || back.Any(char.IsControl))) return Results.BadRequest();
+    context.Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName,
+        CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(code)),
+        new CookieOptions { Path = "/", MaxAge = TimeSpan.FromDays(365), HttpOnly = true,
+            SameSite = SameSiteMode.Lax, Secure = context.Request.IsHttps });
+    return Results.LocalRedirect(string.IsNullOrEmpty(back) ? "/" : back);
+});
 app.MapReverseProxy();
 app.MapRazorPages();
 

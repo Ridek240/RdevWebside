@@ -1,0 +1,385 @@
+[
+  {
+    "slug": "character-creator",
+    "title": "CharacterCreator",
+    "tags": [
+      "Unity",
+      "C#",
+      "Blend Shapes"
+    ],
+    "status": "prototype",
+    "pl": "Generator postaci 3D z dopasowaniem szkieletu, ubrań i mimiki.",
+    "en": "A 3D character generator that adapts skeletons, clothing and expressions.",
+    "detailPl": "W Unity tworzę postacie z jednej siatki bazowej. Generator dopasowuje ciało, szkielet i ubrania, a osobny zestaw Blend Shapes pozwala sterować mimiką twarzy.",
+    "detailEn": "I create characters in Unity from a single base mesh. The generator adapts the body, skeleton and clothing, while a separate set of blend shapes controls facial expressions.",
+    "video": "6_i90pj0asY",
+    "sections": [
+      {
+        "titlePl": "Jak odtwarzam mieszkańca świata gry",
+        "titleEn": "Recreating a character in the game world",
+        "pl": "Punktem wyjścia były dla mnie techniki znane z MakeHuman. Chciałem móc stworzyć dużą grupę postaci niezależnych, w której różnice widać już po sylwetkach. Przy ponownym spotkaniu z tą samą postacią ważne jest jednak, żeby gracz ją rozpoznał.\n\nW tym celu rozdzielam opis postaci od wynikowej geometrii. Seed, maska bitowa i parametry DNA wystarczają do ponownego przejścia przez generator. Ten sam mechanizm można byłoby wykorzystać w kreatorze bohatera, w którym część parametrów wybiera sam gracz.",
+        "en": "Techniques used in MakeHuman inspired this prototype. I wanted to populate a scene with characters that players could distinguish by silhouette alone. When the player meets someone again, that character also needs to look familiar.\n\nI separate the character description from the resulting geometry. A seed, a bit mask and DNA parameters are enough to run the generator again. The same approach could support a character editor where the player chooses some of the parameters directly."
+      },
+      {
+        "titlePl": "Co dzieje się po zmianie wzrostu",
+        "titleEn": "What happens when height changes",
+        "pl": "Zmiana wysokości modelu daje dobry przykład zależności między etapami generatora. Najpierw Blend Shapes zmieniają położenie wierzchołków bazowej siatki. Dopiero na podstawie nowej sylwetki powstaje dopasowany szkielet. Po zmianie położenia kości trzeba ponownie powiązać z nimi siatkę, żeby podczas ruchu zginała się w odpowiednich miejscach.\n\nKolejny etap dotyczy stroju. Mogę wybrać kilka osobnych siatek ubrań, połączyć je i dopasować do konkretnej sylwetki. Ostatnim wspólnym elementem dla różnych szkieletów jest animacja. Dla każdej postaci tworzę awatar Unity, który pozwala wykorzystać ten sam zestaw ruchów mimo różnic w proporcjach.",
+        "en": "Changing a model’s height illustrates how the generator stages depend on each other. Blend shapes first reposition the vertices of the base mesh. The resulting body determines the new skeleton. Once the bones have moved, the mesh needs to be rebound so that it bends in the right places during animation.\n\nClothing is another part of the process. I can select several garment meshes, combine them and fit the result to the individual body. Animation is the common element across different skeletons. Each character gets a Unity avatar so that characters with different proportions can use the same set of movements."
+      }
+    ]
+  },
+  {
+    "slug": "caves",
+    "title": "Procedural Cave Terrain System",
+    "tags": [
+      "Unity",
+      "C#",
+      "Marching Cubes"
+    ],
+    "status": "prototype",
+    "pl": "Podziemny świat, w którym można drążyć tunele i wydobywać rudy.",
+    "en": "An underground world with editable tunnels and mineable ore.",
+    "detailPl": "W tej jaskini gracz może wykopać własne przejście między komorami albo podążyć za złożem rudy. Żeby umożliwić takie zmiany, opisuję teren za pomocą pola gęstości. Algorytm Marching Cubes wyznacza na jego podstawie powierzchnię oddzielającą skałę od pustej przestrzeni.\n\nŚwiat dzielę na fragmenty, czyli chunki. Gdy gracz zaczyna kopać, system modyfikuje pole gęstości i przebudowuje geometrię oraz kolizje w obszarze zmiany. Dzięki temu przez nowy tunel można przejść. System zapisuje też zmiany wprowadzone przez gracza.",
+    "detailEn": "Players can dig a shortcut between chambers or follow a vein of ore through solid rock. To support those changes, I represent the terrain as a density field. Marching Cubes turns that field into the surface separating rock from open space.\n\nI divide the world into chunks. When a player digs, the system edits the density field and rebuilds geometry and collision data in the affected area. The new tunnel becomes traversable, and the system saves the player’s edits.",
+    "video": "ajjIzg3nOVg",
+    "sections": [
+      {
+        "titlePl": "Od grafu połączeń do powierzchni skały",
+        "titleEn": "From a connectivity graph to solid rock",
+        "pl": "W projekcie zakładam świat o podstawie 10 × 10 km i głębokości 3 km. Komora może ciągnąć się przez setki metrów, choć gracz widzi tylko jej fragment. Dlatego układ podziemi opisuję na dwóch poziomach. Globalny graf przechowuje położenie komór, przebieg tuneli i połączenia między warstwami. Szczegółową geometrię wyliczam dopiero w pobliżu gracza.\n\nFunkcje odległości ze znakiem (SDF) nadają przestrzenny kształt komorom, szybom i tunelom. Łączę je ze sobą i dodaję szum proceduralny, żeby zniekształcić regularne powierzchnie. Wynik zapisuję w lokalnym polu gęstości. Dodatnia wartość oznacza skałę, ujemna oznacza pustkę, a na granicy między nimi Marching Cubes buduje siatkę trójkątów.",
+        "en": "The design calls for a world 10 km across in each horizontal direction and 3 km deep. A chamber can span hundreds of metres even when the player sees only a small portion of it. I describe the underground world at two scales. A global graph records chambers, tunnel routes and connections between layers. Detailed geometry is generated near the player.\n\nSigned distance functions (SDFs) give chambers, shafts and tunnels their three-dimensional shapes. I combine these shapes and add procedural noise to break up regular surfaces. The result feeds a local density field. Positive values represent rock, negative values represent open space, and Marching Cubes builds a triangle mesh along the zero crossing."
+      },
+      {
+        "titlePl": "Trzy głębokości, trzy sposoby eksploracji",
+        "titleEn": "Three depths, three ways to explore",
+        "pl": "W pierwszym kilometrze pod powierzchnią projektuję gęstą sieć komór i rozgałęzień. Chcę, żeby gracz mógł wybrać przypadkową ścianę, zacząć kopać i z dużym prawdopodobieństwem odkryć kolejną jaskinię. Do niższej warstwy ma prowadzić duża pionowa formacja, na przykład system połączonych kominów.\n\nMiędzy pierwszym a drugim kilometrem najważniejsza staje się orientacja w terenie. Dominują wąskie, kręte tunele z licznymi skrzyżowaniami. Niewielkie komory pojawiają się rzadko, więc gracz ma mniej charakterystycznych punktów, po których mógłby rozpoznać drogę powrotną.\n\nNajgłębiej przewiduję kompleksy o wysokości dochodzącej do 700 m. Obowiązuje tu szczególna reguła. Dwa kompleksy łączą się naturalnie tylko wtedy, gdy ich bryły się przecinają. Tunele z wyższej warstwy prowadzą do wybranych kompleksów. Do pozostałych gracz musi sam wydrążyć przejście.",
+        "en": "In the first kilometre below the surface, I’m designing a dense network of chambers and branches. A player should be able to pick a random wall, start digging and stand a good chance of breaking into another cave. A large vertical formation, such as a group of connected shafts, leads deeper underground.\n\nBetween one and two kilometres down, navigation becomes the main challenge. Narrow, winding tunnels meet at frequent junctions. Small chambers are rare, leaving fewer landmarks to guide the player back.\n\nThe deepest layer is designed around complexes reaching up to 700 m in height. Two complexes share a natural passage only where their volumes intersect. Tunnels from the layer above reach selected complexes, leaving the player to dig a route into the others."
+      },
+      {
+        "titlePl": "Dlaczego 64 komórki wymagają 65 próbek",
+        "titleEn": "Why 64 cells need 65 samples",
+        "pl": "Domyślny chunk to sześcian o boku 16 m. Przy rozdzielczości 25 cm na każdej osi mieszczą się 64 komórki. Materiał i uszkodzenia zapisuję dla każdej komórki, a gęstość mierzę w jej narożnikach. Stąd dwie tablice o wymiarach 64³ i jedna o wymiarach 65³. Dodatkowa próbka zamyka ostatnią komórkę na każdej osi.\n\nJeżeli tunel przecina granicę dwóch chunków, oba muszą wyliczyć identyczne wartości na wspólnej ścianie. Ta sama zasada dotyczy kopania. Zmiana na granicy musi objąć dane wszystkich sąsiadujących fragmentów, inaczej po jednej stronie przejścia może pozostać ściana lub niewidoczna kolizja.\n\nOsobno ustawiam zasięg widoczności i zasięg kolizji. Domyślne promienie to odpowiednio sześć i trzy chunki. Dzięki temu mogę pokazać odległą część komory, zanim potrzebna będzie jej dokładna reprezentacja fizyczna.",
+        "en": "A default chunk is a 16 m cube. At 25 cm resolution, that gives 64 cells along each axis. I store material and damage per cell, but sample density at the corners. That gives two 64³ arrays and one 65³ array. The extra sample closes the last cell along each axis.\n\nWhen a tunnel crosses a chunk boundary, both chunks must compute identical values on their shared face. Digging across that face also has to update all affected neighbours. Otherwise a wall or an invisible collision surface could remain on one side of the opening.\n\nI configure visibility and collision ranges separately. The default radii are six and three chunks respectively. That lets the player see the far side of a chamber before its detailed collision geometry is needed."
+      },
+      {
+        "titlePl": "Od trafienia do wydobycia rudy",
+        "titleEn": "From a hit to extracted ore",
+        "pl": "W prototypie celuję promieniem ze środka kamery i wybieram kulisty albo sześcienny obszar kopania. Komórki przechowują uszkodzenia między kolejnymi uderzeniami. W konfiguracji testowej zwykła skała ma 2 punkty wytrzymałości, a ruda 5. Jedno uderzenie może więc odsłonić żyłę rudy, pozostawiając ją w ścianie.\n\nW projektowanym raporcie MiningResult rozróżniam komórki uszkodzone i całkowicie zniszczone. Dopiero te drugie liczą się do wydobytego materiału. Raport ma również podawać rodzaj surowca i przybliżoną objętość usuniętej skały. To dane, które w przyszłości będzie mógł wykorzystać ekwipunek.\n\nSeed pozwala odtworzyć pierwotny układ jaskiń. Prototyp zapisuje osobno zmodyfikowane chunki. Docelowy zapis ma zachować zarówno gotowy tunel, jak i częściowo uszkodzoną rudę, do której gracz wróci później.",
+        "en": "In the prototype, I aim a ray from the centre of the camera and choose a spherical or cubic digging volume. Cells retain damage between hits. The test configuration gives ordinary rock two hit points and ore five. A single strike can expose a vein while leaving the ore embedded in the wall.\n\nThe proposed MiningResult report distinguishes damaged cells from destroyed ones. Only destroyed cells count towards extracted material. The report is also designed to include resource types and the approximate volume of rock removed, data a future inventory system could use.\n\nThe seed reproduces the original cave layout. The prototype saves modified chunks separately. The final save format needs to preserve both finished tunnels and partially damaged ore that the player might return to later."
+      },
+      {
+        "titlePl": "Pomiary v0.2 i praca nad v0.3 Async",
+        "titleEn": "Profiling v0.2 and developing v0.3 Async",
+        "pl": "W przykładowym pomiarze z wersji 0.2 przebudowa jednego chunka zajęła około 123 ms. Z tego około 112 ms przypadło na Marching Cubes, a 10 ms na aktualizację MeshCollider. To wynik pojedynczej próby na wcześniejszej wersji. Nie mierzy wydajności wariantu asynchronicznego.\n\nW v0.3 Async wątki robocze obliczają gęstość, rozmieszczenie materiałów i złóż oraz przygotowują wierzchołki i trójkąty. Dopiero główny wątek tworzy GameObject i Mesh, przypisuje materiały oraz MeshCollider i włącza fragment do sceny.\n\nTen podział dotyczy ładowania nowych chunków. Przebudowa istniejących fragmentów po kopaniu nadal odbywa się synchronicznie. Wersja 0.3 wymaga dalszej weryfikacji w Unity 6.5, szczególnie pod kątem ciągłości geometrii na granicach chunków.",
+        "en": "In one v0.2 benchmark, rebuilding a single chunk took approximately 123 ms. Marching Cubes accounted for about 112 ms and updating the MeshCollider took another 10 ms. This was an individual measurement from the earlier version. It does not measure asynchronous performance.\n\nIn v0.3 Async, worker threads compute densities, materials and ore deposits, then prepare vertices and triangles. The Unity main thread creates the GameObject and Mesh, assigns materials and the MeshCollider, and integrates the chunk into the scene.\n\nThis division applies to loading new chunks. Rebuilding existing chunks after digging is still synchronous. Version 0.3 needs further verification in Unity 6.5, particularly where geometry crosses chunk boundaries."
+      },
+      {
+        "titlePl": "Kolejny etap: wnętrza wielkich komór",
+        "titleEn": "Next steps for large cavern interiors",
+        "pl": "W największych komorach łatwo uzyskać efekt pustej hali. Planuję więc odwrócić kolejność generowania. Najpierw wyznaczę rozległą pustą przestrzeń, a następnie dodam do niej masy skalne tworzące filary, mosty, półki i przewężenia. W tej koncepcji, nazwanej Reverse Cave Generation, biom będzie decydował o rodzaju i rozmieszczeniu formacji, a graf nadal będzie odpowiadał za połączenia między jaskiniami.",
+        "en": "The largest chambers can easily end up looking like empty halls. I plan to reverse the generation process by defining a large open space first, then adding rock masses to form pillars, bridges, ledges and narrow passages. In this approach, which I call Reverse Cave Generation, the biome will determine the types and distribution of formations while the graph continues to define connections between caves."
+      }
+    ]
+  },
+  {
+    "slug": "house-builder",
+    "title": "HouseBuilder",
+    "tags": [
+      "Unity Editor",
+      "C#",
+      "SceneView"
+    ],
+    "status": "prototype",
+    "pl": "Projektowanie budynków bezpośrednio w widoku sceny Unity.",
+    "en": "A tool for designing buildings directly in the Unity scene view.",
+    "detailPl": "HouseBuilder powstał z myślą o projektowaniu pomieszczeń bezpośrednio w widoku sceny Unity. Zamiast modelować każdy fragment budynku osobno, wyznaczam przebieg ścian, a narzędzie generuje ich geometrię i połączenia.\n\nOddzieliłem obliczenia geometryczne od obsługi edytora. Dzięki temu mogę rozwijać sposób generowania budynku niezależnie od tego, jak projektant zaznacza i edytuje jego elementy.",
+    "detailEn": "I built HouseBuilder to design rooms directly in Unity’s scene view. I lay out the walls and the tool generates the geometry, including the junctions where walls meet.\n\nI separated geometry calculations from editor interactions. That lets me change how the building is generated independently of how a designer selects and edits its parts.",
+    "video": "Dv7akFpCF2A",
+    "sections": [
+      {
+        "titlePl": "Ściana jako zestaw parametrów",
+        "titleEn": "A wall defined by parameters",
+        "pl": "Do opisania ściany wystarczają dwa punkty, wysokość i grubość. Na ich podstawie generuję siatkę z uwzględnieniem drzwi oraz pustych otworów. Na jednej ścianie mogę umieścić kilka otworów, również takich, których obrysy częściowo na siebie zachodzą.\n\nPrzy zmianie układu pokoju ważne są też sąsiednie ściany. Przyciąganie punktów do siatki pomaga wyznaczyć obrys, a edycja narożników pozwala poprawić miejsce styku dwóch odcinków. W trybie Wire oglądam samą konstrukcję. Po przełączeniu na Solid widzę, jak połączenia i otwory wyglądają w gotowej bryle.",
+        "en": "I describe each wall with two endpoints, a height and a thickness. The generator builds a mesh from those parameters, accounting for doors and empty openings. A single wall can contain multiple openings, even when their outlines partially overlap.\n\nChanging a room layout also affects adjacent walls. Grid snapping helps me draw the outline, and corner editing lets me adjust the junction between two segments. Wire mode exposes the underlying structure. Switching to Solid shows how the joints and openings look in the finished volume."
+      },
+      {
+        "titlePl": "Od obrysu pokoju do wykończonego wnętrza",
+        "titleEn": "From a room outline to a finished interior",
+        "pl": "Po zamknięciu obrysu ścian mogę użyć go do wygenerowania podłogi i sufitu. Mogę również ręcznie wyznaczyć powierzchnię, podzielić ją na części i przesunąć wybrane punkty. Tutaj wykorzystuję geometrię dwuwymiarową do opisania kształtu, który później staje się siatką 3D.\n\nKażda strona ściany może mieć własny materiał. Przykładowo ścianę między korytarzem a pokojem maluję z jednej strony jak korytarz, a z drugiej jak wnętrze pokoju. Materiał przypisuję bezpośrednio w widoku sceny.",
+        "en": "Once the walls form a closed outline, I can use it to generate the floor and ceiling. I can also draw a surface manually, split it into parts and reposition individual points. Here I use two-dimensional geometry to describe an outline that becomes a 3D mesh.\n\nEach side of a wall can have its own material. For example, a shared wall can match the corridor on one side and the room on the other. I paint the surfaces directly in the scene view."
+      },
+      {
+        "titlePl": "Własne narzędzia w edytorze Unity",
+        "titleEn": "Custom tools inside the Unity editor",
+        "pl": "Panel House Builder opiera się na EditorWindow. W SceneView używam własnych uchwytów Handles do edycji ścian i otworów. Mogę zaznaczyć kilka elementów, zmienić ich parametry i cofnąć operację przez standardowe Undo/Redo. Osobna część kodu aktualizuje Mesh, MeshFilter, MeshRenderer i MeshCollider.\n\nProjektując interakcje, korzystałem z AI przy analizie architektury, pisaniu fragmentów kodu C# i diagnozowaniu błędów. Sam określałem zachowanie narzędzi, integrowałem zmiany w Unity i sprawdzałem je podczas budowania kolejnych pomieszczeń.",
+        "en": "The House Builder panel uses EditorWindow. In SceneView, custom Handles let me manipulate walls and openings. I can select several elements, change their parameters and undo the operation through Unity’s undo and redo system. Separate code updates the Mesh, MeshFilter, MeshRenderer and MeshCollider.\n\nI used AI to explore architectural options, write parts of the C# implementation and investigate bugs. I defined how the tools should behave, integrated the changes in Unity and tested them while building rooms."
+      },
+      {
+        "titlePl": "Co planuję dalej",
+        "titleEn": "What I plan to add",
+        "pl": "Chcę dodać obsługę wielu kondygnacji, presety ścian i materiałów oraz rozmieszczanie mebli z prefabów. Eksport do FBX pozwoliłby dalej obrabiać budynek w Blenderze. Oddzielenie generatora od kodu edytora ma też umożliwić przeniesienie budowania do samej gry.",
+        "en": "I plan to add multiple storeys, wall and material presets, and furniture placement using prefabs. FBX export would allow further editing in Blender. Keeping the generator separate from the editor should also allow players to build within a running game."
+      }
+    ]
+  },
+  {
+    "slug": "speech",
+    "title": "Procedural Speech Synthesizer",
+    "tags": [
+      "Python",
+      "NumPy",
+      "SciPy",
+      "DSP"
+    ],
+    "status": "prototype",
+    "pl": "Synteza polskiej mowy bez nagranych próbek.",
+    "en": "Polish speech synthesis without recorded samples.",
+    "detailPl": "W tym prototypie sprawdzam, jak wygenerować polską mowę za pomocą obliczeń matematycznych. Dźwięk powstaje od podstaw, bez nagranych próbek głosu i bez modelu neuronowego. Program zamienia tekst na sekwencję fonemów i obsługuje podstawowe głoski języka polskiego.\n\nDo generowania brzmienia używam modelu źródło–filtr. Sygnał źródłowy przechodzi przez filtry, które wzmacniają wybrane zakresy częstotliwości. W ten sposób odtwarzam rezonanse charakterystyczne dla poszczególnych głosek.\n\nTreść wypowiedzi przechowuję w strukturze Track, a parametry głosu w Voice. Mogę więc usłyszeć tę samą frazę w kilku wariantach i zapisać wynik w pliku WAV. Syntezę w czasie rzeczywistym i integrację z Unity planuję na kolejne etapy.",
+    "detailEn": "This prototype explores how to synthesise Polish speech mathematically. It generates sound from scratch without recorded voice samples or a neural model. The program converts text into a sequence of phonemes and supports the basic sounds of Polish.\n\nI use a source–filter model to shape the sound. The source signal passes through filters that emphasise selected frequency ranges, reproducing the resonances associated with individual speech sounds.\n\nA Track holds the utterance and a Voice holds the speaker parameters. I can render the same phrase in several voices and save the result as a WAV file. Real-time synthesis and Unity integration are planned for later stages.",
+    "video": "9EvgoxoJHUo",
+    "sections": [
+      {
+        "titlePl": "Co można zmienić w jednym głosie",
+        "titleEn": "What can change within a voice",
+        "pl": "Wysokość głosu i jego barwa to dwa różne parametry. Przy tej samej sekwencji fonemów mogę zmienić wysokość dźwięku źródłowego albo przesunąć częstotliwości formantów. W drugim przypadku zmieniam zakresy częstotliwości, które filtr szczególnie wzmacnia. Pozwala mi to porównywać różne barwy przy zachowaniu tej samej wysokości głosu.\n\nOddzielnie reguluję głośność i artykulację. Podczas testów mogę więc pozostawić tekst i większość parametrów bez zmian, a następnie odsłuchać, jak na rozpoznawalność konkretnej głoski wpływa jeden wybrany parametr.",
+        "en": "Pitch and timbre are separate controls. For a fixed phoneme sequence I can change the pitch of the source signal or shift the formant frequencies. Shifting the formants changes which frequency bands the filter emphasises. This lets me compare different timbres while keeping the pitch constant.\n\nVolume and articulation have their own controls. During testing I can keep the text and most settings fixed, change one parameter and listen for its effect on the intelligibility of a particular speech sound."
+      },
+      {
+        "titlePl": "Jak sprawdzam syntezę",
+        "titleEn": "How I evaluate the synthesis",
+        "pl": "Prototyp rozwijam w Pythonie, korzystając z NumPy i SciPy do obliczeń i przetwarzania sygnału. Eksport do WAV pozwala mi wrócić do wcześniejszego brzmienia po zmianie algorytmu i porównać nagrania tej samej frazy. Przy pracy nad wymową mogę też zachować parametry Voice i zmieniać tylko sekwencję fonemów w Track.\n\nAI pomagało mi analizować algorytmy i przygotowywać fragmenty implementacji. Sam sygnał mowy powstaje w kodzie DSP. Docelowo chciałbym w Unity przypisać postaci parametry głosu i generować jej kolejne kwestie w trakcie gry, ograniczając liczbę potrzebnych wcześniej nagrań.",
+        "en": "I develop the prototype in Python using NumPy and SciPy for numerical work and signal processing. WAV export lets me revisit an earlier result after changing an algorithm and compare renders of the same phrase. When working on pronunciation, I can also hold the Voice settings constant and edit only the phoneme sequence in the Track.\n\nI used AI to study algorithms and develop parts of the implementation. The DSP code generates the speech signal. My goal for Unity is to assign voice parameters to a character and synthesise dialogue during gameplay, reducing the need for prerecorded lines."
+      }
+    ]
+  },
+  {
+    "slug": "settings",
+    "title": "Universal Settings Generator",
+    "tags": [
+      "C#",
+      "Unity",
+      "UI Toolkit"
+    ],
+    "status": "prototype",
+    "pl": "Menu ustawień generowane z atrybutów kodu C#.",
+    "en": "Settings menus generated from C# attributes.",
+    "detailPl": "W kolejnych projektach Unity wracało to samo zadanie. Każde nowe ustawienie gry potrzebowało kontrolki, miejsca w menu i połączenia z kodem. W Universal Settings Generator opisuję ustawienie atrybutami C#, a generator odczytuje te informacje za pomocą mechanizmu refleksji.",
+    "detailEn": "The same task kept coming up in Unity projects. Each new setting needed a control, a place in the menu and a connection to game code. With Universal Settings Generator, I describe settings using C# attributes and read that metadata through reflection.",
+    "sections": [
+      {
+        "titlePl": "Od właściwości C# do suwaka głośności",
+        "titleEn": "From a C# property to a volume slider",
+        "pl": "Dobrym przykładem jest głośność muzyki. W komponencie MonoBehaviour oznaczam właściwość własnym atrybutem. Generator odczytuje metadane przez Reflection API i tworzy suwak. Gdy gracz przesuwa uchwyt, nowa wartość trafia do settera właściwości. To tam mogę od razu przekazać ją do AudioMixer.\n\nTaki podział pozwala temu samemu generatorowi obsługiwać ustawienia obrazu przez Screen API i poziomy jakości przez QualitySettings. Komponenty udostępniają ustawienia przez wspólny interfejs ISettingsVales. Każdy z nich odpowiada za zastosowanie zmian w swoim obszarze gry.",
+        "en": "Music volume is a useful example. I mark a property on a MonoBehaviour component with a custom attribute. The generator reads its metadata through the Reflection API and creates a slider. Moving the slider writes the new value through the property setter, where I can immediately pass it to the AudioMixer.\n\nThe same generator can handle display options through the Screen API and quality levels through QualitySettings. Components expose settings through a shared ISettingsVales interface. Each component applies the changes to its own part of the game."
+      },
+      {
+        "titlePl": "Kontrolki i kategorie tworzone podczas gry",
+        "titleEn": "Controls and categories created at runtime",
+        "pl": "Dla wartości ciągłych mam Slider, a dla liczb całkowitych SliderInt. Ustawienia dwustanowe obsługuje Toggle, wybór jednej z dostępnych opcji Dropdown, a tekst TextField. Typ kontrolki wynika z konfiguracji atrybutu.\n\nStałe kategorie definiuję w Inspectorze. Gdy komponent udostępnia dodatkową grupę ustawień już w trakcie działania gry, menu może utworzyć dla niej nową kategorię. Dzięki temu rozszerzenie gry o kolejny moduł nie wymaga ręcznego rozmieszczania wszystkich jego kontrolek w scenie.",
+        "en": "Slider handles continuous values and SliderInt handles integers. Toggle represents an on/off choice, Dropdown selects from a list and TextField accepts text. The attribute configuration determines which control to create.\n\nI define permanent categories in the Inspector. When a component exposes a new group of options while the game is running, the menu can create a category for it on demand. Adding a module no longer requires placing all of its controls in the scene by hand."
+      },
+      {
+        "titlePl": "Przejście z uGUI na UI Toolkit",
+        "titleEn": "Moving from uGUI to UI Toolkit",
+        "pl": "Podczas migracji zachowałem sposób opisywania ustawień w komponentach gry. Zmieniłem warstwę tworzącą elementy interfejsu. Generator przypisuje im dynamicznie klasy stylów, a arkusze USS określają ich wygląd. Mogę więc modyfikować prezentację całej grupy kontrolek w jednym miejscu.\n\nPrzy migracji korzystałem z AI do porównywania rozwiązań i refaktoryzacji fragmentów kodu. Sam ustalałem, które informacje powinny znajdować się w atrybutach, a które decyzje pozostawić komponentom gry.",
+        "en": "During the migration I kept the way game components describe their settings and changed the layer that builds interface elements. The generator assigns style classes dynamically, and USS stylesheets define their appearance. I can restyle a group of controls in one place.\n\nI used AI to compare migration options and refactor parts of the code. I decided what information belonged in the attributes and which decisions should stay with the game components."
+      }
+    ]
+  },
+  {
+    "slug": "launcher",
+    "title": "Game Launcher",
+    "tags": [
+      "GitHub",
+      "SHA-256",
+      "Manifest"
+    ],
+    "status": "app",
+    "pl": "Dystrybucja gier i aktualizacje ograniczone do zmienionych plików.",
+    "en": "Game distribution with updates limited to changed files.",
+    "detailPl": "Game Launcher to moja prywatna aplikacja do pobierania i aktualizowania gier. Rozdzieliłem w niej katalog dostępnych tytułów od plików poszczególnych wydań. Główne repozytorium na GitHubie zawiera podstawowe informacje o grach i odnośniki do ich osobnych repozytoriów.\n\nPo wybraniu gry launcher odczytuje manifest wydania. Porównuje zapisane w nim sumy SHA-256 z sumami obliczonymi dla plików na dysku. W ten sposób ustala, czy instalacja wymaga aktualizacji i które pliki trzeba zastąpić.\n\nJeżeli w nowej wersji zmienił się tylko jeden plik, launcher może pobrać właśnie ten plik i zostawić pozostałe na miejscu. Ma to szczególne znaczenie przy drobnych poprawkach do gier z dużymi zasobami.",
+    "detailEn": "Game Launcher is a private application I built to distribute and update games. I separated the catalogue from the files that make up each release. A central GitHub repository holds basic game information and links to a separate repository for each title.\n\nWhen a player selects a game, the launcher reads its release manifest. It compares the SHA-256 checksums in the manifest with checksums calculated for local files. That comparison determines whether the installation needs an update and which files to replace.\n\nIf a release changes just one file, the launcher can download that file and leave the rest of the installation intact. This is especially useful for small fixes to games with large assets."
+  },
+  {
+    "slug": "console",
+    "title": "ConsoleCommands",
+    "tags": [
+      "Unity",
+      "C#"
+    ],
+    "status": "library",
+    "pl": "Konsola poleceń definiowanych za pomocą atrybutów.",
+    "en": "An in-game console driven by C# attributes.",
+    "detailPl": "ConsoleCommands pozwala udostępnić metodę C# w konsoli działającej wewnątrz gry Unity. Przy metodzie umieszczam atrybut Command i podaję w nim nazwę, której chcę używać w konsoli. Dzięki temu definicja polecenia znajduje się obok kodu, który je wykonuje.\n\nPrzykładowo mogę oznaczyć metodę przyjmującą tekst atrybutem [Command(\"Text\")]. Po otwarciu konsoli klawiszem tyldy wpisuję nazwę polecenia i wiadomość. Biblioteka rozpoznaje nazwę, analizuje argument i wywołuje metodę, która przekazuje wiadomość do Debug.Log.\n\nTen sam mechanizm mogę wykorzystać przy kolejnych funkcjach gry. Za interpretację wpisanego polecenia odpowiada biblioteka, a za efekt jego wykonania konkretna metoda.",
+    "detailEn": "ConsoleCommands exposes C# methods through an in-game Unity console. I add a Command attribute to a method and specify the name I want to use in the console. The command definition sits alongside the code it runs.\n\nFor example, I can mark a method that accepts a string with [Command(\"Text\")]. I press the tilde key to open the console, then enter the command name and a message. The library recognises the name, parses the argument and invokes the method, which sends the message to Debug.Log.\n\nI can use the same mechanism for other game functions. The library handles the command syntax while each method defines what happens when the command runs.",
+    "video": null,
+    "link": "https://github.com/Ridek240/com.rdevelopment.consolecommands?utm_source=RGCV"
+  },
+  {
+    "slug": "multiplayer",
+    "title": "UnityMultiplayerTemplate",
+    "tags": [
+      "Unity",
+      "Netcode",
+      "Relay",
+      "Discord SDK"
+    ],
+    "status": "library",
+    "pl": "Szablon połączeń i lobby do gier wieloosobowych.",
+    "en": "A starting point for multiplayer sessions and lobbies.",
+    "detailPl": "UnityMultiplayerTemplate to punkt wyjścia do tworzenia kolejnych gier sieciowych. Zebrałem w nim elementy potrzebne jeszcze przed rozpoczęciem właściwej rozgrywki, od połączenia graczy po przygotowanie wspólnego lobby.\n\nSzablon korzysta z oficjalnych pakietów Unity, w tym Netcode for GameObjects i Relay. Mogę przygotować lobby dla pary graczy, czteroosobowej drużyny albo ustawić inną liczbę uczestników zgodnie z zasadami konkretnej gry.\n\nPoza obsługą połączeń szablon zawiera mechanizm zdarzeń w grze oraz integrację z Discord SDK. Przy kolejnym prototypie mogę zacząć od reguł rozgrywki i wykorzystać już przygotowaną obsługę sesji.",
+    "detailEn": "UnityMultiplayerTemplate gives me a starting point for new multiplayer games. It brings together the steps that happen before gameplay begins, from connecting players to setting up a shared lobby.\n\nThe template uses official Unity packages, including Netcode for GameObjects and Relay. I can set up a lobby for a pair of players, a team of four or another group size dictated by the rules of the game.\n\nIt also includes in-game event handling and Discord SDK integration. When I start a new prototype, I can concentrate on gameplay rules and reuse the session management code.",
+    "video": null,
+    "link": "https://github.com/Ridek240/UnityMultiplayerTemplate?utm_source=RGCV"
+  },
+  {
+    "slug": "rdev",
+    "title": "Rdev",
+    "tags": [
+      "ASP.NET Core",
+      "YARP",
+      "Docker"
+    ],
+    "status": "active",
+    "pl": "Modułowa platforma, na której oglądasz to portfolio.",
+    "en": "The modular platform hosting this portfolio.",
+    "detailPl": "Rdev to moje portfolio i miejsce, w którym rozwijam architekturę modułową w ASP.NET Core. Aplikacja Main wyświetla katalog gier i projektów, obsługuje logowanie i kieruje ruch do pozostałych aplikacji. Każdy moduł mogę uruchomić jako osobny proces, a na serwerze jako oddzielny kontener.\n\nMożesz zobaczyć ten podział w praktyce, otwierając Demo. Gdy przeglądarka wysyła żądanie pod adres /Demo/, YARP usuwa prefiks i przekazuje żądanie do modułu. Stronę generuje druga aplikacja, choć w przeglądarce nadal widzisz adres portalu.\n\nNa chronionej podstronie Demo sprawdzisz też działanie wspólnej sesji. Main i moduł korzystają z tych samych kluczy Data Protection, dzięki czemu Demo rozpoznaje zalogowanego użytkownika bez własnej bazy kont.",
+    "detailEn": "Rdev is my portfolio and a place to explore modular architecture in ASP.NET Core. Main serves the games and projects catalogue, handles sign-in and routes traffic to other applications. Each module can run as a separate process locally or in its own container on the server.\n\nOpen Demo to see the split in action. When your browser requests /Demo/, YARP strips the prefix and forwards the request to the module. A second application renders the page while your browser stays on the portal’s address.\n\nThe protected page in Demo also illustrates how the applications share a session. Main and the module use the same Data Protection keys, so Demo can recognise a signed-in user without maintaining its own account database."
+  },
+  {
+    "slug": "lol-preview",
+    "title": "LOLPreview",
+    "tags": [
+      "C#",
+      "Unity",
+      "Riot API",
+      "NDI"
+    ],
+    "status": "app",
+    "pl": "Grafiki wyników na potrzeby turnieju Politechniki Białostockiej.",
+    "en": "Match graphics for a Białystok University of Technology tournament.",
+    "detailPl": "LOLPreview przygotowałem na turniej e-sportowy Politechniki Białostockiej. Chciałem, żeby realizator transmisji mógł pokazać wyniki zakończonego meczu bez ręcznego przepisywania statystyk do grafiki.\n\nPracę z aplikacją rozpoczynało wysłanie z Postmana żądania HTTP z danymi drużyn i kodem gry. Na tej podstawie aplikacja pobierała statystyki z Riot API. Kod w C# przetwarzał odpowiedź, a w Unity powstawała plansza z wynikami spotkania.\n\nGotowy obraz aplikacja przekazywała przez NDI. Dzięki temu realizator mógł wykorzystać planszę jako źródło obrazu w transmisji, a obsługa turnieju podawała dane kolejnego meczu przez ten sam interfejs HTTP.",
+    "detailEn": "I built LOLPreview for an esports tournament at Białystok University of Technology. The aim was to let the broadcast operator show match results without manually transcribing statistics into a graphic.\n\nThe workflow started with an HTTP request sent from Postman containing the team information and game code. The application used those details to retrieve match statistics from the Riot API. C# code processed the response, and Unity rendered the results graphic.\n\nThe application sent the finished image over NDI. The broadcast operator could use it as a video source while tournament staff supplied the next match through the same HTTP interface."
+  },
+  {
+    "slug": "pixel-art",
+    "title": "Pixel Art Program",
+    "tags": [
+      "C#",
+      "WPF"
+    ],
+    "status": "app",
+    "pl": "Edytor grafiki rastrowej z narzędziami do binaryzacji obrazu.",
+    "en": "A raster graphics editor with image thresholding tools.",
+    "detailPl": "Pixel Art Program to edytor, który napisałem w C# i WPF z myślą o własnym sposobie pracy nad grafiką pikselową. Połączyłem w nim narzędzia do ręcznego poprawiania pojedynczych pikseli z funkcjami do rysowania większych kształtów.\n\nSzkic mogę zacząć od kwadratów, kół lub wielokątów o dowolnym obrysie. Do kolorowania większych powierzchni mam dwa narzędzia wypełniania, a ołówkiem i gumką dopracowuję kontury oraz drobne detale.\n\nOsobną część projektu poświęciłem binaryzacji obrazu. Pozwala ona sprowadzić grafikę do dwóch kolorów i sprawdzić, które elementy pozostają czytelne po takiej zmianie. Edytor obsługuje również zapis i ponowne otwieranie prac.",
+    "detailEn": "I wrote Pixel Art Program in C# and WPF around my own pixel art workflow. It combines tools for editing individual pixels with drawing tools for blocking out larger shapes.\n\nI can start a sketch with squares, circles or freeform polygons. Two fill tools handle larger areas of colour, while the pencil and eraser let me refine outlines and smaller details.\n\nI also implemented image thresholding. Reducing an image to two colours lets me see which features remain readable after the conversion. I can save the artwork and reopen it in the editor for another pass."
+  },
+  {
+    "slug": "modular-cv",
+    "title": "Modular CV",
+    "tags": [
+      "LaTeX"
+    ],
+    "status": "doc",
+    "pl": "Dokument złożony z niezależnych sekcji.",
+    "en": "A document built from independent sections.",
+    "detailPl": "Przygotowując CV na różne stanowiska, często wracam do tych samych projektów, ale za każdym razem chcę podkreślić inny aspekt pracy. Dlatego podzieliłem dokument LaTeX na niezależne pliki z profilem zawodowym, doświadczeniem, projektami i pozostałymi sekcjami.\n\nTaki układ pozwala mi zmieniać kolejność sekcji i dobierać przykłady do konkretnej oferty. Przy stanowisku związanym z Unity mogę szerzej opisać generowanie geometrii, a przy pracy nad aplikacjami webowymi poświęcić więcej miejsca integracji systemów.\n\nPrzy redagowaniu opisów dbam też o to, żeby nazwy technologii i zakres mojej pracy były czytelne zarówno dla osoby rekrutującej, jak i dla systemów analizujących treść CV.",
+    "detailEn": "When adapting my CV for different roles, I often return to the same projects but want to highlight different parts of the work. I split the LaTeX document into independent files for my profile, experience, projects and other sections.\n\nThis structure lets me rearrange sections and choose examples for a particular opening. For a Unity role I can go into more detail about geometry generation, while a web application role gives me a reason to expand on systems integration.\n\nI also edit the descriptions so that both recruiters and applicant tracking systems can identify the technologies involved and what I contributed to each project."
+  },
+  {
+    "slug": "circle-of-life",
+    "title": "Circle of Life",
+    "event": "WSF Game Jam 2026",
+    "pl": "Symulacja ekosystemu z elementami gry idle.",
+    "en": "An ecosystem simulation with idle mechanics.",
+    "detailPl": "Sterujesz tempem, w jakim zwierzęta głodnieją i rozmnażają się. Zmiana jednego parametru wpływa na cały łańcuch pokarmowy. Specjalne zdolności pomagają utrzymać równowagę, a wyniki trafiają do rankingu online. W czteroosobowym zespole programowałem i projektowałem rozgrywkę.",
+    "detailEn": "Adjust how fast animals get hungry and reproduce. A single change affects the entire food chain. Special abilities help maintain balance and an online leaderboard tracks scores. I worked on programming and game design in a team of four.",
+    "tags": [
+      "Unity",
+      "C#"
+    ],
+    "status": "published",
+    "link": "https://ridek240.itch.io/circle-of-life?utm_source=RGCV"
+  },
+  {
+    "slug": "goreberek",
+    "title": "Goreberek",
+    "event": "BialJam 2025",
+    "pl": "Dwóch graczy, jedna postać i wspólny plan ucieczki przed wykryciem.",
+    "en": "Two players share a single character and try to stay out of sight.",
+    "detailPl": "W tej lokalnej grze kooperacyjnej obie osoby sterują tą samą postacią. Żeby zrealizować zadania i pozostać niezauważonym, gracze muszą uzgadniać każdy ruch. W czteroosobowym zespole zajmowałem się kodem i projektowaniem rozgrywki.",
+    "detailEn": "Both players control the same character in local co-op. Completing objectives without being spotted takes coordination on every move. I contributed programming and game design in a team of four.",
+    "video": null,
+    "image": "https://img.itch.zone/aW1hZ2UvMzY5OTU4My8yMjAxNjgyNy5wbmc=/original/hHJpCP.png",
+    "tags": [
+      "Unity",
+      "C#"
+    ],
+    "status": "published",
+    "link": "https://pixpire.itch.io/goreberek?utm_source=RGCV"
+  },
+  {
+    "slug": "hipocritical-oath",
+    "title": "Hipocritical Oath",
+    "event": "WSF Game Jam 2024",
+    "pl": "Lecz pacjentów kartami, których działania dopiero się uczysz.",
+    "en": "Treat patients while learning what the cards in your hand actually do.",
+    "detailPl": "Przypadkiem zostajesz uzdrowicielem średniowiecznego miasteczka. Każda karta może złagodzić objaw, pogorszyć go albo nic nie zmienić. To Ty decydujesz, kiedy zakończyć leczenie. W pięcioosobowym zespole odpowiadałem za programowanie i projektowanie gry.",
+    "detailEn": "You become a medieval town healer by accident. Each card can improve a symptom, make it worse or do nothing. You decide when to end treatment. I worked on programming and game design in a team of five.",
+    "video": null,
+    "image": "https://img.itch.zone/aW1nLzIyMDM1ODY1LnBuZw==/original/EWd0Rh.png",
+    "tags": [
+      "Unity",
+      "C#"
+    ],
+    "status": "published",
+    "link": "https://ridek240.itch.io/hipocritical-oath?utm_source=RGCV"
+  },
+  {
+    "slug": "filakterium",
+    "title": "Filakterium",
+    "event": "BialJam 2024",
+    "pl": "Dwie drużyny rywalizują o różne cele.",
+    "en": "Two teams compete with different objectives.",
+    "detailPl": "Każda drużyna ma własny warunek zwycięstwa. Gracze muszą równocześnie realizować swój plan i rozpoznawać zamiary przeciwników. W pięcioosobowym zespole zajmowałem się głównie programowaniem.",
+    "detailEn": "Each team has its own win condition. Players have to pursue their objective while working out what their opponents are trying to do. I focused on programming in a five-person team.",
+    "video": "MKSdMttzG6k",
+    "tags": [
+      "Unity",
+      "C#"
+    ],
+    "status": "published",
+    "link": "https://ridek240.itch.io/filakterium?utm_source=RGCV"
+  },
+  {
+    "slug": "devision",
+    "title": "DeVision",
+    "event": "Vector Game Jam 2024",
+    "pl": "Asymetryczna gra kooperacyjna z jednym zestawem VR.",
+    "en": "Asymmetric co-op with a single VR headset.",
+    "detailPl": "Jedna osoba rozwiązuje zagadki w wirtualnej rzeczywistości. Druga korzysta z osobnego interfejsu, przekazuje wskazówki i uruchamia zdarzenia w świecie gry. Projekt powstał w trzyosobowym zespole podczas jamu koła Vector.",
+    "detailEn": "One player solves puzzles in virtual reality. The other uses a separate interface to give clues and trigger events inside the game. A three-person team created the game at the Vector club game jam.",
+    "tags": [
+      "Unity",
+      "C#",
+      "VR"
+    ],
+    "status": "jam",
+    "link": null
+  },
+  {
+    "slug": "end-odyssey",
+    "title": "End Odyssey",
+    "event": "Cyberiada 2024",
+    "pl": "Strzelanka z widokiem z góry, fabułą i zagadkami.",
+    "en": "A story-driven top-down shooter with puzzles.",
+    "detailPl": "W End Odyssey sekwencje akcji przeplatają się z odkrywaniem historii i rozwiązywaniem zagadek. Nad grą pracowaliśmy w dziesięcioosobowym zespole w ramach Cyberiady. Moim głównym zadaniem było programowanie.",
+    "detailEn": "End Odyssey alternates between action sequences, story and puzzle solving. We built the game as a team of ten for Cyberiada. My main responsibility was programming.",
+    "tags": [
+      "Unity",
+      "C#"
+    ],
+    "status": "published",
+    "link": "https://ridek240.itch.io/end-odyssey?utm_source=RGCV"
+  }
+]

@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
@@ -128,7 +128,7 @@ namespace Main.Areas.Identity.Pages.Account
 
                 if (tokenInDb == null || !tokenInDb.IsEnabled)
                 {
-                    ModelState.AddModelError(string.Empty, "Invalid invite token.");
+                    ModelState.AddModelError(string.Empty, Main.Services.Ui.T("Nieprawidłowy kod zaproszenia.", "Invalid invite token."));
                     return Page();
                 }
                 var user = new ApplicationUser

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using DNDWiki.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -10,7 +11,7 @@ builder.Services.AddRazorPages();
 builder.Services.AddDbContext<DNDDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DndConnection")));
 
-// Authentication – tylko to
+// Authentication
 builder.Services.AddAuthentication("Identity.Application")
     .AddCookie("Identity.Application", options =>
     {
@@ -23,7 +24,7 @@ builder.Services.AddAuthentication("Identity.Application")
             var returnUrl = context.Request.Path + context.Request.QueryString;
 
             var redirectUrl =
-                $"http://130.61.175.88:8080/Identity/Account/Login" +
+                $"/Identity/Account/Login" +
                 "?ReturnUrl=" + Uri.EscapeDataString("/DND" + returnUrl);
 
             context.Response.Redirect(redirectUrl);
@@ -34,7 +35,7 @@ builder.Services.AddAuthentication("Identity.Application")
 // Authorization
 builder.Services.AddAuthorization();
 
-// MUSI byæ identyczne jak w Main
+// MUSI byÄ‡ identyczne jak w Main
 builder.Services.AddDataProtection()
     .SetApplicationName("SharedAuthApp").PersistKeysToFileSystem(new DirectoryInfo("/keys")); 
 
@@ -54,11 +55,21 @@ using (var scope = app.Services.CreateScope())
 
 app.UseForwardedHeaders();
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+
 
 app.UseRouting();
 
 app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated != true)
+    {
+        await context.ChallengeAsync();
+        return;
+    }
+    await next();
+});
+app.UseStaticFiles();
 app.UseAuthorization();
 
 app.MapRazorPages();

@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
@@ -129,11 +129,11 @@ namespace Main.Areas.Identity.Pages.Account.Manage
                     "Confirm your email",
                     $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
 
-                StatusMessage = "Confirmation link to change email sent. Please check your email.";
+                StatusMessage = Main.Services.Ui.T("Sprawdź pocztę, aby potwierdzić zmianę adresu.", "Confirmation link to change email sent. Please check your email.");
                 return RedirectToPage();
             }
 
-            StatusMessage = "Your email is unchanged.";
+            StatusMessage = Main.Services.Ui.T("Adres e-mail pozostał bez zmian.", "Your email is unchanged.");
             return RedirectToPage();
         }
 
@@ -165,7 +165,7 @@ namespace Main.Areas.Identity.Pages.Account.Manage
                 "Confirm your email",
                 $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
 
-            StatusMessage = "Verification email sent. Please check your email.";
+            StatusMessage = Main.Services.Ui.T("Sprawdź pocztę, aby potwierdzić adres.", "Verification email sent. Please check your email.");
             return RedirectToPage();
         }
     }

@@ -20,6 +20,15 @@ services:
       - ASPNETCORE_URLS=http://+:80
       - ConnectionStrings__IdentityConnection=Server=db;Database=IdentityDb;User=sa;Password=YourStrong!Pass123;Encrypt=False;TrustServerCertificate=True;
 
+  demo:
+    build:
+      context: .
+      dockerfile: Demo/Dockerfile
+    environment:
+      - ASPNETCORE_URLS=http://+:80
+    volumes:
+      - shared-dp-keys:/keys
+
   module:
     build:
       context: .

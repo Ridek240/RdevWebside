@@ -106,3 +106,9 @@ textarea:-webkit-autofill {
     -webkit-text-fill-color: #808080 !important;
     caret-color: #808080;
 }
+
+input:disabled {
+    color: #000;
+    opacity: 0.3 !important;
+    background-color: #e9ecef;
+}

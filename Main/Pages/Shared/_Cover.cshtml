@@ -1,0 +1,15 @@
+@model Main.Services.Entry
+<div class="cover" aria-hidden="true">
+    <svg viewBox="0 0 360 200" fill="none" stroke="currentColor">
+        @for (int n = 0; n < 24; n++)
+        {
+            var angle = n * (Model.Slug.Length % 9 + 2);
+            <rect x="@(86+n*2)" y="@(21+n)" width="@(188-4*n)" height="@(158-2*n)" rx="@(Model.Slug.Length*2)" transform="rotate(@angle 180 100)" />
+        }
+    </svg>
+    @if (Model.Cover != null)
+    {
+        <img loading="lazy" src="@Model.Cover" alt="" onerror="this.hidden=true"/>
+    }
+    @if (Model.Video != null) { <span>▶</span> }
+</div>

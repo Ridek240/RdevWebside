@@ -1,102 +1,44 @@
-﻿@page
+@page
 @model Main.Pages.Administration.InvCodesModel
-@{
-   
-}
-<h2>Lista tokenów</h2>
-
-<table border="1" cellpadding="5" cellspacing="0">
+@{ ViewData["Title"] = T("Kody zaproszeń", "Invitation codes"); }
+<h1>@ViewData["Title"]</h1>
+<table>
     <thead>
-        <tr>
-            <th>ID</th>
-            <th>Token</th>
-            <th>Liczba użytkowników</th>
-            <th>Aktywny</th>
-            <th>Akcja</th>
-        </tr>
+        <tr><th>ID</th><th>@T("Kod","Code")</th><th>@T("Użytkownicy","Users")</th><th>@T("Aktywny","Active")</th><th>@T("Akcja","Action")</th></tr>
     </thead>
-    <tbody id="tokens-table-body">
-        @foreach (var t in Model.TokenCounts)
+    <tbody>
+        @foreach (var code in Model.TokenCounts)
         {
-            <tr id="token-row-@t.Id">
-                <td>@t.Id</td>
-                <td style="font-family: monospace;">@t.Token</td>
-                <td>@t.UserCount</td>
-                <td class="enabled-status">@((t.IsEnabled ? "Tak" : "Nie"))</td>
+            <tr>
+                <td>@code.Id</td><td><code>@code.Token</code></td><td>@code.UserCount</td>
+                <td>@(code.IsEnabled ? T("Tak","Yes") : T("Nie","No"))</td>
                 <td>
-                    <button onclick="toggleEnabled(@t.Id, this)">
-                        @(t.IsEnabled ? "Wyłącz" : "Włącz")
-                    </button>
+                    <form method="post" asp-page-handler="ToggleEnabled" asp-route-id="@code.Id">
+                        <button>@(code.IsEnabled ? T("Wyłącz","Disable") : T("Włącz","Enable"))</button>
+                    </form>
                 </td>
             </tr>
         }
     </tbody>
 </table>
-<form method="post" id="csrf-form">
-    @Html.AntiForgeryToken()
+<form method="post" asp-page-handler="AddRandomToken">
+    <button>@T("Dodaj kod","Add code")</button>
 </form>
-<button onclick="addNewToken()">Dodaj nowy token</button>
-
+<p id="error" role="alert" hidden>@T("Nie udało się zapisać zmiany.", "Could not save your change.")</p>
+@section Scripts {
 <script>
-        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
-    async function toggleEnabled(id, btn) {
-        const url = '/Administration/InvCodes?handler=ToggleEnabled&id=' + id;
-
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'RequestVerificationToken': token
-            }
-        });
-        debugger
-        if (response.ok) {
-            const data = await response.json();
-            debugger
-            // Zmieniamy tekst w tabeli
-            const row = document.getElementById(`token-row-${data.id}`);
-            const statusCell = row.querySelector('.enabled-status');
-            statusCell.textContent = data.isEnabled ? "Tak" : "Nie";
-
-            // Zmieniamy tekst przycisku
-            btn.textContent = data.isEnabled ? "Wyłącz" : "Włącz";
-        } else {
-            alert("Błąd przy zmianie stanu tokena");
-        }
-    }
-
-        async function addNewToken() {
+    document.querySelectorAll('.admin form').forEach(form => form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = form.querySelector('button');
+        button.disabled = true;
         try {
-            const url = '/Administration/InvCodes?handler=AddRandomToken';
-                    const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'RequestVerificationToken': token
-            }
-        });
-        debugger
-            if (!response.ok) throw new Error("Błąd serwera");
-
-            const data = await response.json();
-
-            // Dodajemy nowy wiersz do tabeli
-            const tbody = document.getElementById('tokens-table-body');
-            const row = document.createElement('tr');
-            row.id = `token-row-${data.id}`;
-    row.innerHTML = `
-        <td>${data.id}</td>
-        <td style="font-family: monospace;">${data.token}</td>
-        <td>0</td>
-        <td class="enabled-status">${data.isEnabled ? "Tak" : "Nie"}</td>
-        <td>
-            <button onclick="toggleEnabled(${data.id}, this)">
-                ${data.isEnabled ? "Wyłącz" : "Włącz"}
-            </button>
-        </td>
-    `;
-            tbody.appendChild(row);
-
-        } catch (err) {
-            alert("Nie udało się dodać tokena: " + err.message);
+            const response = await fetch(form.action, {method:'POST', body:new FormData(form)});
+            if (!response.ok) throw new Error();
+            location.reload();
+        } catch {
+            document.getElementById('error').hidden = false;
+            button.disabled = false;
         }
-    }
+    }));
 </script>
+}

@@ -1,11 +1,10 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.37027.9
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Main", "Main\Main.csproj", "{3573AA2C-7EA2-40B1-AFF2-EAC9BF7EB813}"
 	ProjectSection(ProjectDependencies) = postProject
-		{36B4741D-8C1E-490B-9DA3-1F8A8B663328} = {36B4741D-8C1E-490B-9DA3-1F8A8B663328}
 		{8172B2BF-D3EA-4938-8CC8-CA1F65C27EB2} = {8172B2BF-D3EA-4938-8CC8-CA1F65C27EB2}
 	EndProjectSection
 EndProject
@@ -15,6 +14,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DNDWiki", "DNDWiki\DNDWiki.
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IndentityShared", "IndentityShared\IndentityShared.csproj", "{8172B2BF-D3EA-4938-8CC8-CA1F65C27EB2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Demo", "Demo\Demo.csproj", "{CB64B898-49F8-4B7A-9068-AF8E45DA8945}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -34,6 +35,10 @@ Global
 		{8172B2BF-D3EA-4938-8CC8-CA1F65C27EB2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8172B2BF-D3EA-4938-8CC8-CA1F65C27EB2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8172B2BF-D3EA-4938-8CC8-CA1F65C27EB2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CB64B898-49F8-4B7A-9068-AF8E45DA8945}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CB64B898-49F8-4B7A-9068-AF8E45DA8945}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CB64B898-49F8-4B7A-9068-AF8E45DA8945}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CB64B898-49F8-4B7A-9068-AF8E45DA8945}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

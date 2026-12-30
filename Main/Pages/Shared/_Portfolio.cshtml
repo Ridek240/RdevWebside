@@ -1,0 +1,77 @@
+@model Main.Pages.Games.IndexModel
+@if (Model.Selected is { } item)
+{
+    <a class="back" href="/@item.Category">← @Model.Category</a>
+    <article class="detail">
+        <div>
+            <div class="eyebrow">@item.Badge</div>
+            <h1>@item.Name</h1>
+            @if (item.Event != null) { <strong>@item.Event</strong> }
+            <p class="intro">@T(item.Pl, item.En)</p>
+            @foreach (var paragraph in T(item.DetailPl, item.DetailEn).Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+            {
+                <p>@paragraph</p>
+            }
+            <div class="tags">@foreach(var tag in item.Tags) { <span>@tag</span> }</div>
+            <div class="actions">
+                @if (item.Link != null)
+                {
+                    <a class="action primary" href="@item.Link">@(item.Game ? "itch.io" : "GitHub") ↗</a>
+                }
+                @if (item.Video != null)
+                {
+                    <a class="action" href="https://youtu.be/@(item.Video)?utm_source=RGCV">YouTube ↗</a>
+                }
+                @if (item.Slug == "rdev") { <a class="action primary" href="/Demo/">Demo →</a> }
+            </div>
+        </div>
+        <div>
+            @if (item.Video != null)
+            {
+                <iframe class="cover" src="https://www.youtube-nocookie.com/embed/@item.Video" title="@item.Name" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+            }
+            else
+            {
+                <partial name="_Cover" model="item"/>
+            }
+            @if (item.Slug == "hipocritical-oath")
+            {
+                <div class="gallery">
+                    <img alt="Hipocritical Oath · 2" src="https://img.itch.zone/aW1hZ2UvMzcwMjczNy8yMjAzNTczMS5wbmc=/original/1P14ZT.png"/>
+                    <img alt="Hipocritical Oath · 3" src="https://img.itch.zone/aW1hZ2UvMzcwMjczNy8yMjAzNTc2OC5wbmc=/original/Kr3o6S.png"/>
+                </div>
+            }
+        </div>
+    </article>
+    @foreach (var section in item.Sections)
+    {
+        <section class="project-section">
+            <h2>@T(section.TitlePl, section.TitleEn)</h2>
+            <div>
+                @foreach (var paragraph in T(section.Pl, section.En).Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <p>@paragraph</p>
+                }
+            </div>
+        </section>
+    }
+}
+else
+{
+    <div class="eyebrow">Rdev / Portfolio</div>
+    <h1>@Model.Category <sup>@Model.Items.Length.ToString("00")</sup></h1>
+    <div class="tiles">
+    @foreach (var entry in Model.Items)
+    {
+        <a class="tile" href="@entry.Path">
+            <partial name="_Cover" model="entry"/>
+            <div class="copy">
+                <small>@entry.Badge</small>
+                <h2>@entry.Name</h2>
+                <p>@T(entry.Pl, entry.En)</p>
+                <div class="tags">@foreach (var tag in entry.Tags) { <span>@tag</span> }</div>
+            </div>
+        </a>
+    }
+    </div>
+}
